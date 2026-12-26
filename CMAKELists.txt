@@ -10,6 +10,7 @@ find_package(boost_beast CONFIG REQUIRED)
 
 add_library(dground_proto
   src/proto/telemetry.cpp
+  src/proto/command.cpp
 )
 target_compile_features(dground_proto PUBLIC cxx_std_23)
 target_include_directories(dground_proto
