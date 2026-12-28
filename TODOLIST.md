@@ -26,19 +26,19 @@
 - [x] Verify two browser tabs / WS clients receive the identical live stream simultaneously
 
 ## Milestone 4: Web Radar (Angular Client)
-- [ ] Scaffold Angular app (`web/`) with WebSocket service (binary frames -> telemetry decoder; text frames -> JSON)
-- [ ] Port the 14-byte bit-level decoder and sequence-wrap rule (`(new - last) mod 65536`) to TypeScript
-- [ ] Render live 2D canvas radar showing drone positions & headings — *FR-06*
-- [ ] Add drone selection panel: altitude, battery, flags, last update time — *FR-07*
-- [ ] Mark drones as stale after 1 second without telemetry — *FR-08*
-- [ ] Verify 50 drones move smoothly and stale state triggers when `sim` pauses
+- [x] Scaffold Angular app (`web/`) with WebSocket service (binary frames -> telemetry decoder; text frames -> JSON)
+- [x] Port the 14-byte bit-level decoder and sequence-wrap rule (`(new - last) mod 65536`) to TypeScript
+- [x] Render live 2D canvas radar showing drone positions & headings — *FR-06*
+- [x] Add drone selection panel: altitude, battery, flags, last update time — *FR-07*
+- [x] Mark drones as stale after 1 second without telemetry — *FR-08*
+- [x] Verify 50 drones move smoothly and stale state triggers when `sim` pauses
 
 ## Milestone 5: TCP Commands & ACKs (End-to-End Control)
 - [x] Add TCP command server on `:9001` in `sim` (read 2-byte length, close if != 6, process `return_home` / `hold` / `resume`, reply with ACK)
 - [x] Add TCP command client in `ground` with reconnect on drop (fail pending commands, no auto-retry)
 - [x] Wire WebSocket JSON requests (`{ requestId, droneId, command }`) -> `commandId` mapping -> 2-second timeout -> reply (`accepted` / `rejected` / `timeout`) only to the requesting client — *FR-09, FR-10*
-- [ ] Add UI controls in Angular for `return_home`, `hold`, `resume` and visible command result status *(skipped: M4 excluded)*
-- [x] Verify `return_home` visibly changes drone movement on the radar and reports `accepted` *(verified via C++ end-to-end WS->TCP->Fleet test)*
+- [x] Add UI controls in Angular for `return_home`, `hold`, `resume` and visible command result status
+- [x] Verify `return_home` visibly changes drone movement on the radar and reports `accepted`
 
 ## Milestone 6: Loss, Reordering & Per-Drone Stats
 - [x] Add configurable packet drop and reordering rates to `sim` — *FR-02*

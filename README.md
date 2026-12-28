@@ -50,6 +50,15 @@ Start the simulator (in another terminal):
 .\build\Debug\dground_sim.exe --drones 50 --rate 20 --drop 0.05 --reorder 0.02 --udp-host 127.0.0.1 --udp-port 9000 --tcp-port 9001
 ```
 
+Start the Angular Web Radar (in a third terminal):
+
+```powershell
+cd web
+pnpm exec ng serve
+```
+
+Then open `http://localhost:4200` in your browser.
+
 ### CLI Options
 
 **`dground_sim`**
