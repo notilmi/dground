@@ -1,18 +1,16 @@
 # Drone Ground Control — TODOLIST
 
 ## Milestone 0: Project & Dependency Setup
-- [x] Update `CMakeLists.txt` for `dground` (C++20, Boost.Asio, Boost.Beast, test target)
-  - [x] Boost.Asio
-  - [x] Boost.Beast
-- [x] Set up directory layout: shared protocol lib (`include/` + `src/`), `sim` executable, `ground` executable, `tests/`, and `web/` (React)
+- [x] Update `CMakeLists.txt` for `dground` (C++20/23, Boost.Asio, Boost.Beast, test target)
+- [x] Set up directory layout: shared protocol lib (`include/` + `src/`), `sim` executable, `ground` executable, `tests/`, and `web/` (Angular planned for M4)
 - [x] Verify a minimal build + passing dummy test
 
 ## Milestone 1: Encode & Decode (Bit-Packed Telemetry + TCP Frames)
-- [ ] Implement 14-byte big-endian bit-reader / bit-writer (no bit-field struct overlay, zero-copy `std::span<const std::byte>` view)
-- [ ] Implement `TelemetryView` / `encode_telemetry` for all fields (version, type, drone ID, sequence, x, y, altitude, heading, battery, flags, padding)
-- [ ] Enforce validation rules on decode (size == 14, version == 1, type == 1, heading <= 359, battery <= 100; malformed input never crashes or reads OOB) — *FR-03, NFR-03, NFR-06*
-- [ ] Implement 2-byte length-prefixed 6-byte TCP command/ACK frame encoder & decoder
-- [ ] Add unit tests: 10,000 random round trips for telemetry + edge cases (malformed size, out-of-range heading/battery, sequence wrap-around)
+- [x] Implement 14-byte big-endian bit-reader / bit-writer (no bit-field struct overlay, zero-copy `std::span<const std::byte>` view)
+- [x] Implement `TelemetryView` / `encode_telemetry` for all fields (version, type, drone ID, sequence, x, y, altitude, heading, battery, flags, padding)
+- [x] Enforce validation rules on decode (size == 14, version == 1, type == 1, heading <= 359, battery <= 100; malformed input never crashes or reads OOB) — *FR-03, NFR-03, NFR-06*
+- [x] Implement 2-byte length-prefixed 6-byte TCP command/ACK frame encoder & decoder
+- [x] Add unit tests: 10,000 random round trips for telemetry + edge cases (malformed size, out-of-range heading/battery, sequence wrap-around)
 
 ## Milestone 2: UDP Telemetry (Simulator -> Ground Station)
 - [ ] Build `sim` drone state model & movement loop (1–100 drones, default 50, 20 Hz each) — *FR-01*
@@ -27,8 +25,8 @@
 - [ ] Enforce per-session outbound queue: max 256 packets, drop oldest first, one outstanding write per socket — *NFR-04, NFR-05*
 - [ ] Verify two browser tabs / WS clients receive the identical live stream simultaneously
 
-## Milestone 4: Web Radar (React Client)
-- [ ] Scaffold React app (`web/`) with WebSocket service (binary frames -> telemetry decoder; text frames -> JSON)
+## Milestone 4: Web Radar (Angular Client)
+- [ ] Scaffold Angular app (`web/`) with WebSocket service (binary frames -> telemetry decoder; text frames -> JSON)
 - [ ] Port the 14-byte bit-level decoder and sequence-wrap rule (`(new - last) mod 65536`) to TypeScript
 - [ ] Render live 2D canvas radar showing drone positions & headings — *FR-06*
 - [ ] Add drone selection panel: altitude, battery, flags, last update time — *FR-07*
@@ -39,7 +37,7 @@
 - [ ] Add TCP command server on `:9001` in `sim` (read 2-byte length, close if != 6, process `return_home` / `hold` / `resume`, reply with ACK)
 - [ ] Add TCP command client in `ground` with reconnect on drop (fail pending commands, no auto-retry)
 - [ ] Wire WebSocket JSON requests (`{ requestId, droneId, command }`) -> `commandId` mapping -> 2-second timeout -> reply (`accepted` / `rejected` / `timeout`) only to the requesting client — *FR-09, FR-10*
-- [ ] Add UI controls in React for `return_home`, `hold`, `resume` and visible command result status
+- [ ] Add UI controls in Angular for `return_home`, `hold`, `resume` and visible command result status
 - [ ] Verify `return_home` visibly changes drone movement on the radar and reports `accepted`
 
 ## Milestone 6: Loss, Reordering & Per-Drone Stats
