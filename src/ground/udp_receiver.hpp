@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -26,8 +27,12 @@ class UdpReceiver {
   void stop();
 
   std::uint16_t local_port() const;
-  std::uint64_t accepted_count() const noexcept { return accepted_; }
-  std::uint64_t rejected_count() const noexcept { return rejected_; }
+  std::uint64_t accepted_count() const noexcept {
+    return accepted_.load(std::memory_order_relaxed);
+  }
+  std::uint64_t rejected_count() const noexcept {
+    return rejected_.load(std::memory_order_relaxed);
+  }
 
  private:
   void do_receive();
@@ -38,9 +43,9 @@ class UdpReceiver {
   std::array<std::byte, 64> rx_buffer_{};
   PacketCallback on_packet_;
   InvalidCallback on_invalid_;
-  std::uint64_t accepted_ = 0;
-  std::uint64_t rejected_ = 0;
-  bool stopped_ = false;
+  std::atomic<std::uint64_t> accepted_{0};
+  std::atomic<std::uint64_t> rejected_{0};
+  std::atomic<bool> stopped_{false};
 };
 
 }  // namespace dground::ground

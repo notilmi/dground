@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <optional>
 #include <unordered_map>
@@ -25,12 +26,21 @@ class Tracker {
  public:
   proto::SequenceResult record(std::uint16_t drone_id, std::uint16_t seq) noexcept;
 
-  AggregateStats totals() const noexcept { return totals_; }
+  AggregateStats totals() const noexcept {
+    return {
+        .accepted = total_accepted_.load(std::memory_order_relaxed),
+        .lost = total_lost_.load(std::memory_order_relaxed),
+        .late = total_late_.load(std::memory_order_relaxed),
+    };
+  }
+
   std::optional<DroneStats> drone_stats(std::uint16_t drone_id) const noexcept;
 
  private:
   std::unordered_map<std::uint16_t, DroneStats> drones_;
-  AggregateStats totals_;
+  std::atomic<std::uint64_t> total_accepted_{0};
+  std::atomic<std::uint64_t> total_lost_{0};
+  std::atomic<std::uint64_t> total_late_{0};
 };
 
 }  // namespace dground::ground

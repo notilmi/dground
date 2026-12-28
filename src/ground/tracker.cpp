@@ -6,7 +6,7 @@ proto::SequenceResult Tracker::record(std::uint16_t drone_id, std::uint16_t seq)
   auto& ds = drones_[drone_id];
   const auto res = proto::classify_sequence(ds.last_seq, seq);
   ++ds.accepted;
-  ++totals_.accepted;
+  total_accepted_.fetch_add(1, std::memory_order_relaxed);
 
   switch (res.status) {
     case proto::SequenceStatus::First:
@@ -15,11 +15,11 @@ proto::SequenceResult Tracker::record(std::uint16_t drone_id, std::uint16_t seq)
     case proto::SequenceStatus::Newer:
       ds.last_seq = seq;
       ds.lost += res.lost;
-      totals_.lost += res.lost;
+      total_lost_.fetch_add(res.lost, std::memory_order_relaxed);
       break;
     case proto::SequenceStatus::LateOrDuplicate:
       ++ds.late;
-      ++totals_.late;
+      total_late_.fetch_add(1, std::memory_order_relaxed);
       break;
   }
   return res;

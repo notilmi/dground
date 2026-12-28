@@ -48,6 +48,21 @@ target_link_libraries(dground_ground
     Boost::json
 )
 
+add_executable(dground_bench
+  src/bench/main.cpp
+  src/sim/drone_fleet.cpp
+  src/sim/udp_sender.cpp
+  src/ground/udp_receiver.cpp
+  src/ground/ws_server.cpp
+  src/ground/tracker.cpp
+)
+target_link_libraries(dground_bench
+  PRIVATE
+    dground_proto
+    Boost::asio
+    Boost::beast
+)
+
 include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(tests)

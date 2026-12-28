@@ -47,7 +47,7 @@
 - [x] Verify with 5% drop configured that reported loss is ~5%
 
 ## Milestone 7: Threads, Strands & Benchmarks
-- [ ] Scale `ground` to multi-threaded `io_context` with a dedicated `strand` per WebSocket session (pass queued data by value)
-- [ ] Benchmark 100 drones @ 20 Hz (2,000 pkt/s) for zero internal loss — *NFR-01*
-- [ ] Measure localhost end-to-end latency (target: 95% within 100 ms) — *NFR-02*
-- [ ] Record benchmark results in `docs/`
+- [x] Scale `ground` to multi-threaded `io_context` with a dedicated `strand` per WebSocket session (pass queued data by value)
+- [x] Benchmark 100 drones @ 20 Hz (2,000 pkt/s) for zero internal loss — *NFR-01*
+- [x] Measure localhost end-to-end latency (target: 95% within 100 ms) — *NFR-02*
+- [x] Record benchmark results in `docs/`

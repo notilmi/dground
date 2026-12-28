@@ -8,6 +8,8 @@
 #include <print>
 #include <string>
 #include <string_view>
+#include <thread>
+#include <vector>
 
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/signal_set.hpp>
@@ -116,9 +118,9 @@ int main(int argc, char* argv[]) {
   ws_server.start();
   tcp_client.start();
   receiver->start();
-  std::println("dground_ground started (beast {}): udp=:{} ws=:{} tcp={}:{}",
-               BOOST_BEAST_VERSION, receiver->local_port(), ws_server.local_port(),
-               cfg.tcp_host, cfg.tcp_port);
+  std::println("dground_ground started (beast {}, threads={}): udp=:{} ws=:{} tcp={}:{}",
+               BOOST_BEAST_VERSION, cfg.threads, receiver->local_port(),
+               ws_server.local_port(), cfg.tcp_host, cfg.tcp_port);
 
   boost::asio::steady_timer stats_timer(io);
   std::function<void(const boost::system::error_code&)> on_stats;
@@ -149,6 +151,11 @@ int main(int argc, char* argv[]) {
     io.stop();
   });
 
+  std::vector<std::jthread> workers;
+  workers.reserve(cfg.threads > 1 ? cfg.threads - 1 : 0);
+  for (std::size_t i = 1; i < cfg.threads; ++i) {
+    workers.emplace_back([&] { io.run(); });
+  }
   io.run();
   return 0;
 }
