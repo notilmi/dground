@@ -13,11 +13,11 @@
 - [x] Add unit tests: 10,000 random round trips for telemetry + edge cases (malformed size, out-of-range heading/battery, sequence wrap-around)
 
 ## Milestone 2: UDP Telemetry (Simulator -> Ground Station)
-- [ ] Build `sim` drone state model & movement loop (1–100 drones, default 50, 20 Hz each) — *FR-01*
-- [ ] Send 14-byte UDP telemetry datagrams to `:9000` using single-threaded `io_context`
-- [ ] Build `ground` UDP receiver on `:9000` using non-owning `span` over the receive buffer
-- [ ] Reject & count invalid packets (wrong size, version, type, heading, battery) — *FR-03*
-- [ ] Verify `ground` prints decoded fields from `sim`
+- [x] Build `sim` drone state model & movement loop (1–100 drones, default 50, 20 Hz each) — *FR-01*
+- [x] Send 14-byte UDP telemetry datagrams to `:9000` using single-threaded `io_context`
+- [x] Build `ground` UDP receiver on `:9000` using non-owning `span` over the receive buffer
+- [x] Reject & count invalid packets (wrong size, version, type, heading, battery) — *FR-03*
+- [x] Verify `ground` prints decoded fields from `sim`
 
 ## Milestone 3: WebSocket Bridge (Ground Station -> Web Clients)
 - [ ] Add Boost.Beast WebSocket server on `:9002` inside `ground`

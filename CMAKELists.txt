@@ -21,6 +21,8 @@ target_include_directories(dground_proto
 
 add_executable(dground_sim
   src/sim/main.cpp
+  src/sim/drone_fleet.cpp
+  src/sim/udp_sender.cpp
 )
 target_link_libraries(dground_sim
   PRIVATE
@@ -30,6 +32,7 @@ target_link_libraries(dground_sim
 
 add_executable(dground_ground
   src/ground/main.cpp
+  src/ground/udp_receiver.cpp
 )
 target_link_libraries(dground_ground
   PRIVATE
