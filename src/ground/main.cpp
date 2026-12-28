@@ -13,10 +13,12 @@
 #include <boost/asio/signal_set.hpp>
 #include <boost/asio/steady_timer.hpp>
 #include <boost/beast/version.hpp>
+#include <boost/json.hpp>
 
 #include "cmd_router.hpp"
 #include "dground/proto/telemetry.hpp"
 #include "tcp_cmd_client.hpp"
+#include "tracker.hpp"
 #include "udp_receiver.hpp"
 #include "ws_server.hpp"
 
@@ -65,6 +67,7 @@ int main(int argc, char* argv[]) {
   const auto cfg = parse_args(argc, argv);
 
   boost::asio::io_context io;
+  dground::ground::Tracker tracker;
 
   std::unique_ptr<dground::ground::CmdRouter> router;
   dground::ground::WsServer ws_server(
@@ -80,17 +83,31 @@ int main(int argc, char* argv[]) {
         if (router) router->handle_tcp_reply(session_id, request_id, status);
       });
 
-  router = std::make_unique<dground::ground::CmdRouter>(ws_server, tcp_client);
+  std::unique_ptr<dground::ground::UdpReceiver> receiver;
+  auto stats_json = [&]() -> std::string {
+    const auto totals = tracker.totals();
+    boost::json::object obj;
+    obj["type"] = "stats";
+    obj["accepted"] = totals.accepted;
+    obj["rejected"] = receiver ? receiver->rejected_count() : 0ULL;
+    obj["lost"] = totals.lost;
+    obj["late"] = totals.late;
+    return boost::json::serialize(obj);
+  };
 
-  dground::ground::UdpReceiver receiver(
+  router = std::make_unique<dground::ground::CmdRouter>(ws_server, tcp_client, stats_json);
+
+  receiver = std::make_unique<dground::ground::UdpReceiver>(
       io, cfg.udp_port,
       [&](const dground::proto::TelemetryView& view) {
+        tracker.record(view.drone_id(), view.sequence());
         if (cfg.print_telemetry) {
           std::println(
               "drone={} seq={} pos=({}, {}) alt={}m hdg={}deg bat={}% flags=0x{:X}",
               view.drone_id(), view.sequence(), view.x(), view.y(),
               view.altitude(), view.heading(), view.battery(), view.flags());
         }
+        // Forward valid packets (including late packets per spec FR-04/FR-05).
         std::array<std::byte, dground::proto::kTelemetrySize> copy{};
         std::ranges::copy(view.raw(), copy.begin());
         ws_server.broadcast_telemetry(copy);
@@ -98,9 +115,9 @@ int main(int argc, char* argv[]) {
 
   ws_server.start();
   tcp_client.start();
-  receiver.start();
+  receiver->start();
   std::println("dground_ground started (beast {}): udp=:{} ws=:{} tcp={}:{}",
-               BOOST_BEAST_VERSION, receiver.local_port(), ws_server.local_port(),
+               BOOST_BEAST_VERSION, receiver->local_port(), ws_server.local_port(),
                cfg.tcp_host, cfg.tcp_port);
 
   boost::asio::steady_timer stats_timer(io);
@@ -108,9 +125,14 @@ int main(int argc, char* argv[]) {
   if (cfg.stats_interval_sec > 0) {
     on_stats = [&](const boost::system::error_code& ec) {
       if (ec) return;
-      std::println("[stats] accepted={} rejected={} ws_clients={}",
-                   receiver.accepted_count(), receiver.rejected_count(),
-                   ws_server.session_count());
+      const auto totals = tracker.totals();
+      const auto denom = totals.accepted + totals.lost;
+      const double loss_pct =
+          (denom > 0) ? (100.0 * static_cast<double>(totals.lost) / static_cast<double>(denom))
+                      : 0.0;
+      std::println("[stats] accepted={} rejected={} lost={} ({:.2f}%) late={} ws_clients={}",
+                   totals.accepted, receiver->rejected_count(),
+                   totals.lost, loss_pct, totals.late, ws_server.session_count());
       stats_timer.expires_after(std::chrono::seconds(cfg.stats_interval_sec));
       stats_timer.async_wait(on_stats);
     };
@@ -121,7 +143,7 @@ int main(int argc, char* argv[]) {
   boost::asio::signal_set signals(io, SIGINT, SIGTERM);
   signals.async_wait([&](const boost::system::error_code&, int) {
     stats_timer.cancel();
-    receiver.stop();
+    receiver->stop();
     tcp_client.stop();
     ws_server.stop();
     io.stop();

@@ -65,7 +65,8 @@ int main(int argc, char* argv[]) {
 
   boost::asio::io_context io;
   dground::sim::DroneFleet fleet(cfg.drones);
-  dground::sim::UdpSender sender(io, cfg.udp_host, cfg.udp_port);
+  dground::sim::UdpSender sender(io, cfg.udp_host, cfg.udp_port,
+                                 cfg.drop_rate, cfg.reorder_rate);
   dground::sim::TcpCmdServer tcp_server(
       io, cfg.tcp_port,
       [&](std::uint16_t drone_id, dground::proto::CommandCode code) {
@@ -74,8 +75,9 @@ int main(int argc, char* argv[]) {
   tcp_server.start();
 
   if (!cfg.quiet) {
-    std::println("dground_sim started: drones={}, rate={} Hz, udp={}:{}, tcp=:{}",
-                 fleet.size(), cfg.rate_hz, cfg.udp_host, cfg.udp_port,
+    std::println("dground_sim started: drones={}, rate={} Hz, drop={:.1f}%, reorder={:.1f}%, udp={}:{}, tcp=:{}",
+                 fleet.size(), cfg.rate_hz, cfg.drop_rate * 100.0,
+                 cfg.reorder_rate * 100.0, cfg.udp_host, cfg.udp_port,
                  tcp_server.local_port());
   }
 

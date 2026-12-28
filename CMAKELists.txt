@@ -38,6 +38,7 @@ add_executable(dground_ground
   src/ground/ws_server.cpp
   src/ground/tcp_cmd_client.cpp
   src/ground/cmd_router.cpp
+  src/ground/tracker.cpp
 )
 target_link_libraries(dground_ground
   PRIVATE

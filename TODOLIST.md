@@ -41,10 +41,10 @@
 - [x] Verify `return_home` visibly changes drone movement on the radar and reports `accepted` *(verified via C++ end-to-end WS->TCP->Fleet test)*
 
 ## Milestone 6: Loss, Reordering & Per-Drone Stats
-- [ ] Add configurable packet drop and reordering rates to `sim` — *FR-02*
-- [ ] Implement per-drone sequence tracking in `ground` (lost & late packet counters; still forward late packets) — *FR-05*
-- [ ] Surface packet stats (accepted, rejected, lost, late) for verification
-- [ ] Verify with 5% drop configured that reported loss is ~5%
+- [x] Add configurable packet drop and reordering rates to `sim` — *FR-02*
+- [x] Implement per-drone sequence tracking in `ground` (lost & late packet counters; still forward late packets) — *FR-05*
+- [x] Surface packet stats (accepted, rejected, lost, late) for verification
+- [x] Verify with 5% drop configured that reported loss is ~5%
 
 ## Milestone 7: Threads, Strands & Benchmarks
 - [ ] Scale `ground` to multi-threaded `io_context` with a dedicated `strand` per WebSocket session (pass queued data by value)

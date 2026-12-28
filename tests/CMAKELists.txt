@@ -7,6 +7,7 @@ add_executable(dground_tests
   test_udp_telemetry.cpp
   test_ws_bridge.cpp
   test_tcp_commands.cpp
+  test_loss_stats.cpp
   ../src/sim/drone_fleet.cpp
   ../src/sim/udp_sender.cpp
   ../src/sim/tcp_cmd_server.cpp
@@ -14,6 +15,7 @@ add_executable(dground_tests
   ../src/ground/ws_server.cpp
   ../src/ground/tcp_cmd_client.cpp
   ../src/ground/cmd_router.cpp
+  ../src/ground/tracker.cpp
 )
 target_link_libraries(dground_tests
   PRIVATE
