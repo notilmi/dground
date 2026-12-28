@@ -1,0 +1,38 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@spartan-ng/helm/button": ["./src/app/libs/ui/button/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./src/app/libs/ui/utils/src/index.ts"],
+      "@spartan-ng/helm/badge": ["./src/app/libs/ui/badge/src/index.ts"],
+      "@spartan-ng/helm/card": ["./src/app/libs/ui/card/src/index.ts"],
+      "@spartan-ng/helm/table": ["./src/app/libs/ui/table/src/index.ts"],
+      "@spartan-ng/helm/tabs": ["./src/app/libs/ui/tabs/src/index.ts"],
+      "@spartan-ng/helm/tooltip": ["./src/app/libs/ui/tooltip/src/index.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

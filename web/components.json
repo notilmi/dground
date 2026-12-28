@@ -1,0 +1,6 @@
+{
+  "componentsPath": "src/app/libs/ui",
+  "importAlias": "@spartan-ng/helm",
+  "buildable": false,
+  "style": "vega"
+}
