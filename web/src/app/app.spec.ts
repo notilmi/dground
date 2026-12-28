@@ -1,24 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
 import { App } from './app';
+import { appConfig } from './app.config';
 
 describe('App', () => {
-  beforeEach(async () => {
+  it('should create the app and render toolbar title', async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
-  });
+      providers: [...appConfig.providers],
+    }).compileComponents();
 
-  it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+    fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, web');
+    expect(compiled.textContent).toContain('dground Radar');
   });
 });
