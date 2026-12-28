@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <csignal>
 #include <cstddef>
@@ -13,6 +15,7 @@
 
 #include "dground/proto/telemetry.hpp"
 #include "udp_receiver.hpp"
+#include "ws_server.hpp"
 
 namespace {
 
@@ -59,6 +62,8 @@ int main(int argc, char* argv[]) {
   const auto cfg = parse_args(argc, argv);
 
   boost::asio::io_context io;
+  dground::ground::WsServer ws_server(io, cfg.ws_port);
+
   dground::ground::UdpReceiver receiver(
       io, cfg.udp_port,
       [&](const dground::proto::TelemetryView& view) {
@@ -68,19 +73,25 @@ int main(int argc, char* argv[]) {
               view.drone_id(), view.sequence(), view.x(), view.y(),
               view.altitude(), view.heading(), view.battery(), view.flags());
         }
+        // Explicit 14-byte copy into per-session WebSocket queues (FR-04).
+        std::array<std::byte, dground::proto::kTelemetrySize> copy{};
+        std::ranges::copy(view.raw(), copy.begin());
+        ws_server.broadcast_telemetry(copy);
       });
 
+  ws_server.start();
   receiver.start();
-  std::println("dground_ground started (beast {}): udp=:{}",
-               BOOST_BEAST_VERSION, receiver.local_port());
+  std::println("dground_ground started (beast {}): udp=:{} ws=:{}",
+               BOOST_BEAST_VERSION, receiver.local_port(), ws_server.local_port());
 
   boost::asio::steady_timer stats_timer(io);
   std::function<void(const boost::system::error_code&)> on_stats;
   if (cfg.stats_interval_sec > 0) {
     on_stats = [&](const boost::system::error_code& ec) {
       if (ec) return;
-      std::println("[stats] accepted={} rejected={}",
-                   receiver.accepted_count(), receiver.rejected_count());
+      std::println("[stats] accepted={} rejected={} ws_clients={}",
+                   receiver.accepted_count(), receiver.rejected_count(),
+                   ws_server.session_count());
       stats_timer.expires_after(std::chrono::seconds(cfg.stats_interval_sec));
       stats_timer.async_wait(on_stats);
     };
@@ -92,6 +103,7 @@ int main(int argc, char* argv[]) {
   signals.async_wait([&](const boost::system::error_code&, int) {
     stats_timer.cancel();
     receiver.stop();
+    ws_server.stop();
     io.stop();
   });
 

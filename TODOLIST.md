@@ -20,10 +20,10 @@
 - [x] Verify `ground` prints decoded fields from `sim`
 
 ## Milestone 3: WebSocket Bridge (Ground Station -> Web Clients)
-- [ ] Add Boost.Beast WebSocket server on `:9002` inside `ground`
-- [ ] Broadcast accepted 14-byte packets unchanged as binary WebSocket frames (explicit 14-byte copy into per-session queue) — *FR-04*
-- [ ] Enforce per-session outbound queue: max 256 packets, drop oldest first, one outstanding write per socket — *NFR-04, NFR-05*
-- [ ] Verify two browser tabs / WS clients receive the identical live stream simultaneously
+- [x] Add Boost.Beast WebSocket server on `:9002` inside `ground`
+- [x] Broadcast accepted 14-byte packets unchanged as binary WebSocket frames (explicit 14-byte copy into per-session queue) — *FR-04*
+- [x] Enforce per-session outbound queue: max 256 packets, drop oldest first, one outstanding write per socket — *NFR-04, NFR-05*
+- [x] Verify two browser tabs / WS clients receive the identical live stream simultaneously
 
 ## Milestone 4: Web Radar (Angular Client)
 - [ ] Scaffold Angular app (`web/`) with WebSocket service (binary frames -> telemetry decoder; text frames -> JSON)
