@@ -13,6 +13,7 @@
 
 #include "dground/proto/telemetry.hpp"
 #include "drone_fleet.hpp"
+#include "tcp_cmd_server.hpp"
 #include "udp_sender.hpp"
 
 namespace {
@@ -65,10 +66,17 @@ int main(int argc, char* argv[]) {
   boost::asio::io_context io;
   dground::sim::DroneFleet fleet(cfg.drones);
   dground::sim::UdpSender sender(io, cfg.udp_host, cfg.udp_port);
+  dground::sim::TcpCmdServer tcp_server(
+      io, cfg.tcp_port,
+      [&](std::uint16_t drone_id, dground::proto::CommandCode code) {
+        return fleet.apply_command(drone_id, code);
+      });
+  tcp_server.start();
 
   if (!cfg.quiet) {
-    std::println("dground_sim started: drones={}, rate={} Hz, udp={}:{}",
-                 fleet.size(), cfg.rate_hz, cfg.udp_host, cfg.udp_port);
+    std::println("dground_sim started: drones={}, rate={} Hz, udp={}:{}, tcp=:{}",
+                 fleet.size(), cfg.rate_hz, cfg.udp_host, cfg.udp_port,
+                 tcp_server.local_port());
   }
 
   const auto period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
@@ -97,6 +105,7 @@ int main(int argc, char* argv[]) {
   boost::asio::signal_set signals(io, SIGINT, SIGTERM);
   signals.async_wait([&](const boost::system::error_code&, int) {
     timer.cancel();
+    tcp_server.stop();
     io.stop();
   });
 

@@ -6,16 +6,21 @@ add_executable(dground_tests
   test_sequence.cpp
   test_udp_telemetry.cpp
   test_ws_bridge.cpp
+  test_tcp_commands.cpp
   ../src/sim/drone_fleet.cpp
   ../src/sim/udp_sender.cpp
+  ../src/sim/tcp_cmd_server.cpp
   ../src/ground/udp_receiver.cpp
   ../src/ground/ws_server.cpp
+  ../src/ground/tcp_cmd_client.cpp
+  ../src/ground/cmd_router.cpp
 )
 target_link_libraries(dground_tests
   PRIVATE
     dground_proto
     Boost::asio
     Boost::beast
+    Boost::json
     GTest::gtest_main
 )
 

@@ -34,11 +34,11 @@
 - [ ] Verify 50 drones move smoothly and stale state triggers when `sim` pauses
 
 ## Milestone 5: TCP Commands & ACKs (End-to-End Control)
-- [ ] Add TCP command server on `:9001` in `sim` (read 2-byte length, close if != 6, process `return_home` / `hold` / `resume`, reply with ACK)
-- [ ] Add TCP command client in `ground` with reconnect on drop (fail pending commands, no auto-retry)
-- [ ] Wire WebSocket JSON requests (`{ requestId, droneId, command }`) -> `commandId` mapping -> 2-second timeout -> reply (`accepted` / `rejected` / `timeout`) only to the requesting client — *FR-09, FR-10*
-- [ ] Add UI controls in Angular for `return_home`, `hold`, `resume` and visible command result status
-- [ ] Verify `return_home` visibly changes drone movement on the radar and reports `accepted`
+- [x] Add TCP command server on `:9001` in `sim` (read 2-byte length, close if != 6, process `return_home` / `hold` / `resume`, reply with ACK)
+- [x] Add TCP command client in `ground` with reconnect on drop (fail pending commands, no auto-retry)
+- [x] Wire WebSocket JSON requests (`{ requestId, droneId, command }`) -> `commandId` mapping -> 2-second timeout -> reply (`accepted` / `rejected` / `timeout`) only to the requesting client — *FR-09, FR-10*
+- [ ] Add UI controls in Angular for `return_home`, `hold`, `resume` and visible command result status *(skipped: M4 excluded)*
+- [x] Verify `return_home` visibly changes drone movement on the radar and reports `accepted` *(verified via C++ end-to-end WS->TCP->Fleet test)*
 
 ## Milestone 6: Loss, Reordering & Per-Drone Stats
 - [ ] Add configurable packet drop and reordering rates to `sim` — *FR-02*

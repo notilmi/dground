@@ -4,6 +4,7 @@
 #include <csignal>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <print>
 #include <string>
 #include <string_view>
@@ -13,7 +14,9 @@
 #include <boost/asio/steady_timer.hpp>
 #include <boost/beast/version.hpp>
 
+#include "cmd_router.hpp"
 #include "dground/proto/telemetry.hpp"
+#include "tcp_cmd_client.hpp"
 #include "udp_receiver.hpp"
 #include "ws_server.hpp"
 
@@ -62,7 +65,22 @@ int main(int argc, char* argv[]) {
   const auto cfg = parse_args(argc, argv);
 
   boost::asio::io_context io;
-  dground::ground::WsServer ws_server(io, cfg.ws_port);
+
+  std::unique_ptr<dground::ground::CmdRouter> router;
+  dground::ground::WsServer ws_server(
+      io, cfg.ws_port,
+      [&](std::uint64_t session_id, std::string_view text) {
+        if (router) router->handle_ws_text(session_id, text);
+      });
+
+  dground::ground::TcpCmdClient tcp_client(
+      io, cfg.tcp_host, cfg.tcp_port,
+      [&](std::uint64_t session_id, std::uint64_t request_id,
+          dground::ground::CommandStatus status) {
+        if (router) router->handle_tcp_reply(session_id, request_id, status);
+      });
+
+  router = std::make_unique<dground::ground::CmdRouter>(ws_server, tcp_client);
 
   dground::ground::UdpReceiver receiver(
       io, cfg.udp_port,
@@ -73,16 +91,17 @@ int main(int argc, char* argv[]) {
               view.drone_id(), view.sequence(), view.x(), view.y(),
               view.altitude(), view.heading(), view.battery(), view.flags());
         }
-        // Explicit 14-byte copy into per-session WebSocket queues (FR-04).
         std::array<std::byte, dground::proto::kTelemetrySize> copy{};
         std::ranges::copy(view.raw(), copy.begin());
         ws_server.broadcast_telemetry(copy);
       });
 
   ws_server.start();
+  tcp_client.start();
   receiver.start();
-  std::println("dground_ground started (beast {}): udp=:{} ws=:{}",
-               BOOST_BEAST_VERSION, receiver.local_port(), ws_server.local_port());
+  std::println("dground_ground started (beast {}): udp=:{} ws=:{} tcp={}:{}",
+               BOOST_BEAST_VERSION, receiver.local_port(), ws_server.local_port(),
+               cfg.tcp_host, cfg.tcp_port);
 
   boost::asio::steady_timer stats_timer(io);
   std::function<void(const boost::system::error_code&)> on_stats;
@@ -103,6 +122,7 @@ int main(int argc, char* argv[]) {
   signals.async_wait([&](const boost::system::error_code&, int) {
     stats_timer.cancel();
     receiver.stop();
+    tcp_client.stop();
     ws_server.stop();
     io.stop();
   });

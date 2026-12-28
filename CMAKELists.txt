@@ -7,6 +7,7 @@ endif()
 
 find_package(boost_asio CONFIG REQUIRED)
 find_package(boost_beast CONFIG REQUIRED)
+find_package(boost_json CONFIG REQUIRED)
 
 add_library(dground_proto
   src/proto/telemetry.cpp
@@ -23,6 +24,7 @@ add_executable(dground_sim
   src/sim/main.cpp
   src/sim/drone_fleet.cpp
   src/sim/udp_sender.cpp
+  src/sim/tcp_cmd_server.cpp
 )
 target_link_libraries(dground_sim
   PRIVATE
@@ -34,12 +36,15 @@ add_executable(dground_ground
   src/ground/main.cpp
   src/ground/udp_receiver.cpp
   src/ground/ws_server.cpp
+  src/ground/tcp_cmd_client.cpp
+  src/ground/cmd_router.cpp
 )
 target_link_libraries(dground_ground
   PRIVATE
     dground_proto
     Boost::asio
     Boost::beast
+    Boost::json
 )
 
 include(CTest)
